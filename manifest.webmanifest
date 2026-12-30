@@ -1,0 +1,14 @@
+{
+  "name": "교토 · 오사카 여행",
+  "short_name": "교토 · 오사카",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAF1FA",
+  "theme_color": "#EAF1FA",
+  "icons": [
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
