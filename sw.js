@@ -1,32 +1,34 @@
-// 여행 앱 오프라인 저장: 인터넷이 되면 항상 최신 화면을, 안 되거나 느리면 저장된 화면을 사용
-const CACHE = "japan-travel-v1";
-const SHELL = ["./", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-512.png"];
+// 여행 앱 오프라인 저장: 저장된 화면을 바로 열고, 새 버전 확인은 앱 화면(checkForUpdate)이 맡음
+const CACHE = "japan-travel-v2";
+const EXTRA = ["./manifest.webmanifest", "./apple-touch-icon.png", "./icon-512.png"];
+const fresh = u => new Request(u, { cache: "no-cache" });
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.add(fresh("./")); // 앱 화면은 반드시 저장
+    await Promise.all(EXTRA.map(u => c.add(fresh(u)).catch(() => {}))); // 아이콘은 실패해도 진행
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith("japan-travel-") && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith("japan-travel-") && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return; // 시트·날씨·환율은 그대로 통과
+  if (req.cache === "no-store" || url.pathname.endsWith("/sw.js")) return; // 새 버전 확인은 항상 인터넷에서
 
-  const key = req.mode === "navigate" ? "./" : req;
-  const network = fetch(req).then(async res => {
-    if (res.ok) (await caches.open(CACHE)).put(key, res.clone());
-    return res;
-  });
-  event.waitUntil(network.catch(() => {}));
-  event.respondWith((async () => {
-    const saved = await caches.match(key, { ignoreSearch: true });
-    if (!saved) return network;
-    const slow = new Promise(resolve => setTimeout(() => resolve(saved), 3000));
-    return Promise.race([network.catch(() => saved), slow]);
-  })());
+  if (req.mode === "navigate") {
+    event.respondWith((async () => (await (await caches.open(CACHE)).match("./")) || fetch(req))());
+    return;
+  }
+  event.respondWith((async () => (await caches.match(req, { ignoreSearch: true })) || fetch(req))());
 });
