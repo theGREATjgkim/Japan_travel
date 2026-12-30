@@ -1803,6 +1803,22 @@ function out_(o) {
       })[ch]);
     }
 
+    // 상단 제목에는 주요 경로만 표시: 점심·저녁 식사 장소는 빼고 앞뒤를 자연스럽게 이음
+    function routeTitle(title) {
+      const parts = sanitizeTimeStrings(title).split(/(\s+[·➔→&]\s+)/);
+      const isMeal = t => /(점심|저녁|아침)\s*(\(|식사|$)|식사|조식/.test(t.trim());
+      let out = "", sep = "";
+      for (let i = 0; i < parts.length; i += 2) {
+        const before = i > 0 ? parts[i - 1] : "";
+        // 식사를 건너뛴 자리에는 이동 화살표를 우선 사용
+        if (before && (!sep || /[➔→]/.test(before))) sep = before;
+        if (isMeal(parts[i])) continue;
+        out += (out ? sep : "") + parts[i];
+        sep = "";
+      }
+      return out || title;
+    }
+
     // 일정 상단(날짜·요약·타임라인) - 이전 디자인
     function renderScheduleTopOld(data, routeSteps, dayStops) {
       return `
@@ -1829,7 +1845,7 @@ function out_(o) {
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${getFatigueBadgeStyle(data.fatigueLevel)}">체력: ${data.fatigueLevel}</span>
           </div>
-          <h2 class="text-[18px] font-extrabold text-stone-900 leading-snug">${sanitizeTimeStrings(data.title)}</h2>
+          <h2 class="text-[18px] font-extrabold text-stone-900 leading-snug">${escapeHtml(routeTitle(data.title))}</h2>
           <p class="mt-2 text-[13px] leading-relaxed text-stone-600 bg-stone-50 p-3 rounded-2xl border border-stone-100">${sanitizeTimeStrings(data.summary)}</p>
         </section>
 
@@ -1893,7 +1909,7 @@ function out_(o) {
         </div>
 
         <section class="day-head animate-card">
-          <h2>${escapeHtml(sanitizeTimeStrings(data.title))}</h2>
+          <h2>${escapeHtml(routeTitle(data.title))}</h2>
           <div class="day-meta">
             <span>${data.day}일차, 체력 부담 ${escapeHtml(data.fatigueLevel)}</span>
             <span class="day-links">
