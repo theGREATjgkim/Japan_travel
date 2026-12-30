@@ -213,9 +213,10 @@
     [data-design="new"] #appHeader { background: var(--ground) !important; border-bottom: 1px solid var(--line); box-shadow: none; }
     [data-design="new"] #appHeader::before { background: var(--ground); }
     [data-design="new"] #appHeader > div { padding: 10px 20px 8px; }
-    [data-design="new"] .trip-title { color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
-    [data-design="new"] .trip-actions { gap: 0; margin-right: -10px; }
-    [data-design="new"] .trip-action { width: 44px; height: 44px; background: none !important; border: 0; box-shadow: none; color: var(--ink); }
+    [data-design="new"] .trip-title { color: var(--ink); font-size: clamp(14px, 4.8vw, 20px); font-weight: 700; letter-spacing: -.4px; }
+    [data-design="new"] .trip-actions { gap: 0; margin-right: -7px; }
+    [data-design="new"] .trip-action { width: 36px; height: 44px; background: none !important; border: 0; box-shadow: none; color: var(--ink); }
+    @media (max-width: 345px) { [data-design="new"] .trip-action { width: 32px; } [data-design="new"] .trip-title { font-size: 14.5px; } }
     [data-design="new"] .trip-action.emergency { color: #B3322B; }
     [data-design="new"] #refreshIcon { display: flex; }
     [data-design="new"] #weatherBar { margin-top: 0; padding: 0 0 2px; background: none; border: 0; box-shadow: none; border-radius: 0; color: var(--sub); justify-content: flex-start; gap: 10px; }
@@ -303,7 +304,7 @@
   <header id="appHeader" class="sticky top-0 z-40 header-tinted-glass" style="padding-top: var(--safe-top);">
     <div class="max-w-lg mx-auto px-3 sm:px-4 pt-3 pb-2.5">
       <div class="trip-topline">
-        <h1 class="trip-title"><span class="d-old">교토 · 오사카 여행 가이드</span><span class="d-new">교토 오사카</span></h1>
+        <h1 class="trip-title"><span class="d-old">교토 · 오사카 여행 가이드</span><span class="d-new">교토·오사카 여행가이드</span></h1>
         <div class="trip-actions" aria-label="빠른 메뉴">
           <button onclick="openModal('emergencyModal')" class="trip-action emergency" title="긴급 연락" aria-label="긴급 연락"><span class="d-old">🚨</span><svg class="d-new" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 19.5H3Z"/><path d="M12 10v4M12 16.8v.1"/></svg></button>
           <button onclick="openModal('currencyModal')" class="trip-action currency" title="환율 계산기" aria-label="환율 계산기"><svg class="d-new" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.8 7.8 3.2 4.4 3.2-4.4M12 12.2v4.6M9.4 12.4h5.2M9.4 14.6h5.2"/></svg><svg class="d-old" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2.5" fill="#2E9E5B" stroke="#14663A" stroke-width="1.2"/><rect x="4" y="7.3" width="16" height="9.4" rx="1.4" fill="none" stroke="#BFEBD0" stroke-width=".9"/><circle cx="12" cy="12" r="3.3" fill="#BFEBD0" stroke="#14663A" stroke-width=".9"/><text x="12" y="13.6" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14663A" font-family="sans-serif">¥</text><circle cx="5.6" cy="12" r=".9" fill="#BFEBD0"/><circle cx="18.4" cy="12" r=".9" fill="#BFEBD0"/></svg></button>
