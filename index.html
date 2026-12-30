@@ -389,6 +389,10 @@
           <span>마지막 동기화</span>
           <span id="settingsSyncTime">-</span>
         </div>
+        <div class="flex items-center justify-between text-stone-500 gap-3">
+          <span class="shrink-0">인터넷 없이 열기</span>
+          <span id="settingsOfflineStatus" class="text-right font-bold">확인 중...</span>
+        </div>
       </div>
 
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -733,6 +737,9 @@ function out_(o) {
       </div>
     </div>
   </div>
+
+  <!-- 새 버전 안내 -->
+  <button id="updateBar" type="button" onclick="location.reload()" class="hidden fixed left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#1E3A5F] text-white text-xs font-extrabold shadow-lg whitespace-nowrap" style="bottom: calc(92px + var(--safe-bottom));">새 버전이 있습니다 · 눌러서 적용</button>
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
@@ -2848,6 +2855,44 @@ function out_(o) {
       setTimeout(() => toast.classList.add("opacity-0"), 2200);
     }
 
+    // 저장된 화면과 인터넷의 최신 화면을 비교해, 다르면 바꿔 저장하고 안내
+    async function checkForUpdate() {
+      try {
+        const res = await fetch("./", { cache: "no-store" });
+        if (!res.ok) return;
+        const saved = await caches.match("./");
+        if (!saved || (await saved.text()) === (await res.clone().text())) return;
+        const name = (await caches.keys()).find(k => k.startsWith("japan-travel-"));
+        await (await caches.open(name)).put("./", res);
+        document.getElementById("updateBar").classList.remove("hidden");
+      } catch (_) {}
+    }
+
+    // 인터넷 없이 열기 준비: 실제로 저장이 끝난 것을 확인한 뒤에만 완료로 표시
+    async function setupOffline() {
+      const show = text => { document.getElementById("settingsOfflineStatus").textContent = text; };
+      if (!("serviceWorker" in navigator)) {
+        show("⚠️ 이 브라우저에서는 지원하지 않음");
+        return;
+      }
+      show("준비 중...");
+      try {
+        await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+        await navigator.serviceWorker.ready;
+        if (!(await caches.match("./"))) throw new Error("저장된 화면 없음");
+        show("✅ 준비됨");
+        checkForUpdate();
+        if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+        if (!localStorage.getItem("ko_trip_offline_ready_v2")) {
+          localStorage.setItem("ko_trip_offline_ready_v2", "1");
+          showToast("✅ 이제 인터넷 없이도 열립니다");
+        }
+      } catch (e) {
+        console.warn("오프라인 저장 실패:", e);
+        show(navigator.onLine ? `⚠️ 준비 실패 (${e.name || "오류"})` : "인터넷 연결 후 준비됩니다");
+      }
+    }
+
     // =========================================================================
     // 10. 초기화
     // =========================================================================
@@ -2866,13 +2911,14 @@ function out_(o) {
       window.addEventListener("online", () => { flushSheetQueue(); syncFromGoogleSheet(false); });
       document.addEventListener("visibilitychange", () => { 
         if (document.hidden) return;
+        if (navigator.serviceWorker?.controller) checkForUpdate();
         flushSheetQueue();
         // 다른 휴대폰이나 시트에서 바꾼 내용도 앱으로 돌아올 때 반영
         if (Date.now() - (state.lastSyncAt || 0) > 30000) syncFromGoogleSheet(false);
       });
 
       // 앱 화면을 휴대폰에 저장해 인터넷 없이도 열리게 함
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(e => console.warn("오프라인 저장 실패:", e));
+      setupOffline();
     });
   </script>
 <script>
