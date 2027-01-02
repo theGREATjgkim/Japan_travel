@@ -1561,6 +1561,7 @@ function out_(o) {
         updateSyncStatusUI();
         if (changed) renderPage();
         if (state.activePage === "shopping") syncShoppingData();
+        if (state.activePage === "expense") syncBudgetData(true);
         if (isManual) showToast(okCount === 4 ? "✅ Google 시트와 연결되었습니다." : `⚠️ 시트 4개 탭 중 ${okCount}개만 불러왔습니다. 다시 시도해 주세요.`);
       } catch (err) {
         handleSyncFailure(err.message, isManual);
@@ -2163,10 +2164,12 @@ function out_(o) {
             </button>
           </form>
         </section>
+        <section id="budgetView" class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2.5 animate-card"></section>
         <section id="expenseList" class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2 animate-card"></section>
       `);
       restoreExpenseDraft();
       updateExpenseView();
+      syncBudgetData();
     }
 
     const EXPENSE_FIELDS = ["expDay", "expCategory", "expCurrency", "expPayment", "expItem", "expAmount", "expMemo"];
@@ -2189,6 +2192,7 @@ function out_(o) {
       const summary = document.getElementById("expenseSummary");
       const list = document.getElementById("expenseList");
       if (!summary || !list) return;
+      updateBudgetView();
       const rate = getRatePerYen();
       const sum = cur => state.expenses.filter(e => e.currency === cur).reduce((t, e) => t + (Number(e.amount) || 0), 0);
       const totalJpy = sum("JPY");
@@ -2253,6 +2257,184 @@ function out_(o) {
             </div>
           `;
         }).join("")}
+      `;
+    }
+
+    // [지출] 예산 대비 실제: 시트 "여행 경비 정산" 표(예산)에 앱 지출(실제)을 시트 I열과 같은 규칙으로 맞춰 보여 줌
+    const BUDGET_TAB = "여행 경비 정산";
+    const BUDGET_CACHE_KEY = "ko_trip_budget_cache_v1";
+    const BUDGET_KRW_PER_YEN = 9; // 시트 정산표와 같은 기준 (원화로 넣은 지출을 엔화로 바꿀 때)
+    const BUDGET_CAT_MAP = { "식비": "식비", "시내교통": "교통", "공항특급": "교통", "관광/입장료": "관광·입장", "쇼핑/기념품": "쇼핑", "기타": "기타", "숙박세": "기타" };
+    const budgetState = { rows: [], sheetExpenses: [], loadedAt: 0, loading: false, failed: false, open: null };
+
+    function loadBudgetCache() {
+      try {
+        const c = JSON.parse(localStorage.getItem(BUDGET_CACHE_KEY) || "null");
+        if (c && Array.isArray(c.rows)) { budgetState.rows = c.rows; budgetState.sheetExpenses = c.sheetExpenses || []; }
+      } catch (_) {}
+    }
+
+    function saveBudgetCache() {
+      try { localStorage.setItem(BUDGET_CACHE_KEY, JSON.stringify({ rows: budgetState.rows, sheetExpenses: budgetState.sheetExpenses })); } catch (_) {}
+    }
+
+    async function syncBudgetData(force) {
+      if (budgetState.loading || !state.sheetId) return;
+      if (!force && Date.now() - budgetState.loadedAt < 60000) return;
+      budgetState.loading = true;
+      updateBudgetView();
+      try {
+        const [budRes, appRes] = await Promise.allSettled([
+          fetchTabRange(BUDGET_TAB, "B9:H60"),
+          fetchTabRange(SHOP_TABS.APP_EXPENSES, "A2:I")
+        ]);
+        if (budRes.status === "fulfilled") {
+          const rows = [];
+          for (const r of (budRes.value?.rows || [])) {
+            const day = cellS(r, 0);
+            if (day === "합계") break;
+            const item = cellS(r, 2);
+            if (!day || !item) continue;
+            rows.push({ day, cat: cellS(r, 1), item, krw: cellN(r, 5), jpy: cellN(r, 6) });
+          }
+          if (rows.length) budgetState.rows = rows;
+        }
+        if (appRes.status === "fulfilled") {
+          budgetState.sheetExpenses = (appRes.value?.rows || []).map(r => ({
+            id: cellS(r, 0), day: cellS(r, 2), category: cellS(r, 3), currency: cellS(r, 6), amount: cellN(r, 7), krw: cellN(r, 8)
+          })).filter(e => e.id);
+        }
+        budgetState.failed = budRes.status !== "fulfilled" || appRes.status !== "fulfilled";
+        if (!budgetState.failed) budgetState.loadedAt = Date.now();
+        saveBudgetCache();
+      } finally {
+        budgetState.loading = false;
+        updateBudgetView();
+      }
+    }
+
+    // 시트에 저장된 지출(모든 휴대폰) + 이 휴대폰 지출(아직 안 보낸 것 포함)
+    function budgetEntries() {
+      const map = new Map();
+      budgetState.sheetExpenses.forEach(e => map.set(e.id, e));
+      state.expenses.forEach(e => map.set(e.id, {
+        id: e.id, day: e.day, category: e.category, currency: e.currency, amount: Number(e.amount) || 0, krw: Number(e.krwEstimate) || 0
+      }));
+      return [...map.values()].filter(e => !state.expenseDeletes.includes(e.id));
+    }
+
+    function computeBudget() {
+      const entries = budgetEntries();
+      const toYen = e => e.currency === "KRW" ? e.amount / BUDGET_KRW_PER_YEN : e.amount;
+      const groups = {};
+      entries.forEach(e => { const k = `${e.day}|${e.category}`; groups[k] = (groups[k] || 0) + toYen(e); });
+      // 같은 일차·분류 행이 여러 개면 첫 행에 모아서 표시 (시트 I열과 같음)
+      const seen = new Set();
+      const rows = budgetState.rows.map(r => {
+        if (r.day === "사전 예약") return { ...r, prepaid: true, actual: r.krw };
+        const k = `${r.day}|${BUDGET_CAT_MAP[r.cat] || ""}`;
+        if (seen.has(k)) return { ...r, merged: true, actual: 0 };
+        seen.add(k);
+        return { ...r, actual: Math.round(groups[k] || 0) };
+      });
+      const actualJpy = Math.round(entries.reduce((t, e) => t + toYen(e), 0));
+      const matched = rows.filter(r => !r.prepaid).reduce((t, r) => t + r.actual, 0);
+      const actualKrw = entries.reduce((t, e) => t + (e.currency === "KRW" ? e.amount : (e.krw || Math.round(e.amount * getRatePerYen()))), 0);
+      return { rows, actualJpy, actualKrw, unmatched: actualJpy - matched };
+    }
+
+    function toggleBudgetDay(day) {
+      budgetState.open = budgetState.open === day ? "" : day;
+      updateBudgetView();
+    }
+
+    function updateBudgetView() {
+      const box = document.getElementById("budgetView");
+      if (!box) return;
+      const yen = n => `${n < 0 ? "-" : ""}¥${Math.abs(Math.round(n)).toLocaleString()}`;
+      const won = n => `${n < 0 ? "-" : ""}₩${Math.abs(Math.round(n)).toLocaleString()}`;
+      const head = `
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-stone-900"><span class="d-old">📊 </span>예산 대비 실제 지출</h3>
+          <button type="button" onclick="syncBudgetData(true)" class="px-2.5 py-1 rounded-xl bg-stone-50 border border-stone-200 text-stone-700 text-[11px] font-bold">${budgetState.loading ? "불러오는 중…" : "새로고침"}</button>
+        </div>`;
+      if (!budgetState.rows.length) {
+        box.innerHTML = head + `<p class="text-xs text-stone-500 text-center py-5">${budgetState.loading ? "시트의 정산표를 불러오는 중입니다." : "시트의 \"여행 경비 정산\" 표를 불러오지 못했습니다. 새로고침을 눌러 주세요."}</p>`;
+        return;
+      }
+      const { rows, actualJpy, actualKrw, unmatched } = computeBudget();
+      const local = rows.filter(r => !r.prepaid);
+      const prepaid = rows.filter(r => r.prepaid);
+      const budgetJpy = local.reduce((t, r) => t + r.jpy, 0);
+      const prepaidKrw = prepaid.reduce((t, r) => t + r.krw, 0);
+      const left = budgetJpy - actualJpy;
+      const pct = budgetJpy ? Math.min(100, Math.round(actualJpy / budgetJpy * 100)) : 0;
+      const days = [...new Set(local.map(r => r.day))];
+      if (budgetState.open === null) budgetState.open = days.includes(`${state.dayIndex + 1}일차`) ? `${state.dayIndex + 1}일차` : "";
+
+      const rowHtml = r => `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-stone-100 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-stone-800 truncate">${escapeHtml(r.item)}</div>
+            <div class="text-[10px] text-stone-500">${escapeHtml(r.cat)}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-stone-500">예산</div>
+            <div class="font-bold text-stone-700">${r.prepaid ? won(r.krw) : yen(r.jpy)}</div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            <div class="text-[10px] text-stone-500">실제</div>
+            ${r.merged
+              ? `<div class="text-[11px] font-semibold text-stone-400">↑ 위와 합산</div>`
+              : `<div class="font-extrabold text-[#C0392B]">${r.prepaid ? won(r.actual) : yen(r.actual)}</div>`}
+          </div>
+        </div>`;
+
+      const groupHtml = (key, title, list, summaryText, over) => {
+        const isOpen = budgetState.open === key;
+        return `
+          <div class="rounded-2xl bg-stone-50 border border-stone-200/80 overflow-hidden">
+            <button type="button" onclick="toggleBudgetDay('${escapeHtml(key)}')" class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left" aria-expanded="${isOpen}">
+              <span class="font-extrabold text-stone-900 text-sm">${escapeHtml(title)}</span>
+              <span class="flex items-center gap-1.5 text-xs">
+                <span class="font-bold ${over ? "text-rose-600" : "text-stone-700"}">${summaryText}</span>
+                <svg class="w-3.5 h-3.5 text-stone-400 transition-transform ${isOpen ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+              </span>
+            </button>
+            <div class="${isOpen ? "block" : "hidden"} px-3 pb-2 bg-white">${list.map(rowHtml).join("")}</div>
+          </div>`;
+      };
+
+      const dayGroups = days.map(day => {
+        const list = local.filter(r => r.day === day);
+        const b = list.reduce((t, r) => t + r.jpy, 0);
+        const a = list.reduce((t, r) => t + r.actual, 0);
+        return groupHtml(day, day, list, `${yen(a)} / ${yen(b)}`, a > b);
+      }).join("");
+
+      box.innerHTML = head + `
+        <div class="flex gap-2">
+          <div class="flex-1 min-w-0 p-2.5 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="text-[10px] font-bold text-stone-600">현지 예산</div>
+            <div class="text-sm font-extrabold text-stone-900 mt-0.5">${yen(budgetJpy)}</div>
+          </div>
+          <div class="flex-1 min-w-0 p-2.5 rounded-2xl bg-rose-50 border border-rose-200">
+            <div class="text-[10px] font-bold text-rose-800">실제 지출</div>
+            <div class="text-sm font-extrabold text-[#C0392B] mt-0.5">${yen(actualJpy)}</div>
+          </div>
+          <div class="flex-1 min-w-0 p-2.5 rounded-2xl ${left < 0 ? "bg-rose-50 border border-rose-200" : "bg-emerald-50/80 border border-emerald-200/80"}">
+            <div class="text-[10px] font-bold ${left < 0 ? "text-rose-800" : "text-emerald-800"}">${left < 0 ? "예산 초과" : "남은 예산"}</div>
+            <div class="text-sm font-extrabold text-stone-900 mt-0.5">${yen(left)}</div>
+          </div>
+        </div>
+        <div class="h-2 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full ${actualJpy > budgetJpy ? "bg-rose-700" : "bg-emerald-500"}" style="width:${pct}%"></div></div>
+        <div class="text-[11px] text-stone-500 px-1">사전 결제 ${won(prepaidKrw)}은 낸 금액 그대로 · 현지 지출 약 ${won(actualKrw)}</div>
+        ${unmatched > 0 ? `<div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">⚠️ 예산표에 같은 일차·분류가 없는 지출 ${yen(unmatched)}은 실제 지출 합계에만 들어 있어요</div>` : ""}
+        ${budgetState.failed ? `<div class="text-[11px] text-amber-700 font-semibold px-1">시트를 새로 불러오지 못해 마지막으로 받은 표를 보여 줍니다.</div>` : ""}
+        <div class="space-y-1.5">
+          ${dayGroups}
+          ${prepaid.length ? groupHtml("사전 예약", "사전 예약", prepaid, `${won(prepaidKrw)} 결제 완료`, false) : ""}
+        </div>
       `;
     }
 
@@ -3287,11 +3469,13 @@ function out_(o) {
               if (!!state.packingChecks[pack.id] === checked) delete state.packingChecks[pack.id];
             } else if (delId) {
               await postToExpenseSheet(url, { action: "delete", id: delId });
+              budgetState.loadedAt = 0;
               state.expenseDeletes = state.expenseDeletes.filter(id => id !== delId);
             } else {
               const { synced, ...payload } = entry;
               await postToExpenseSheet(url, { action: "add", ...payload });
               entry.synced = true;
+              budgetState.loadedAt = 0;
             }
             saveLocalPreferences();
           }
@@ -3300,6 +3484,7 @@ function out_(o) {
         } finally {
           state.expenseSending = false;
           updateExpenseView();
+          if (state.activePage === "expense") syncBudgetData();
           if (state.activePage === "packing") renderPackingPage();
           if (state.activePage === "shopping") updateShoppingView();
         }
@@ -3551,6 +3736,7 @@ function out_(o) {
     window.addEventListener("DOMContentLoaded", () => {
       loadLocalState();
       loadShopState();
+      loadBudgetCache();
       applyDesign();
       updateSyncStatusUI();
       renderPage();
