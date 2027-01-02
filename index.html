@@ -327,6 +327,8 @@
     .tf-over { color: #b91c1c; font-weight: 700; }
     .tf-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .tf-seg.tf-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tf-jump button { min-height: 46px; background: #fff; border-color: #cbd5e1; color: #1E3A5F; font-size: 14px; }
+    [data-design="new"] .tf-jump button { border-color: var(--line); color: var(--acc); }
     .tf-seg button { min-height: 42px; border-radius: 12px; border: 1px solid #d6d3d1; background: #fafaf9; font-weight: 700; font-size: 13px; color: #44403c; }
     .tf-seg button[aria-pressed="true"] { background: #1E3A5F; border-color: #1E3A5F; color: #fff; }
     [data-design="new"] .tf-seg button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); }
@@ -2520,7 +2522,11 @@ function out_(o) {
       const defaultDay = state.dayIndex + 1;
       const seg = (name, values, current, fn) => values.map(v => `<button type="button" onclick="${fn}('${v}')" aria-pressed="${String(current) === String(v)}" data-seg="${name}">${v}</button>`).join("");
       setMainHtml("shopping", `
-        <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card space-y-3">
+        <div class="tf-seg tf-seg2 tf-jump" role="group" aria-label="쇼핑 화면 바로가기">
+          <button type="button" onclick="jumpToShopSection('tfSection')"><span class="d-old">🧾 </span>면세</button>
+          <button type="button" onclick="jumpToShopSection('shopSection')"><span class="d-old">🛍️ </span>쇼핑 리스트</button>
+        </div>
+        <section id="tfSection" class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-[17px] font-extrabold text-stone-900"><span class="d-old">🧾 </span>면세 계산기</h2>
             <button type="button" onclick="openTaxFreeGuide()" class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">면세 절차 보기</button>
@@ -2594,7 +2600,7 @@ function out_(o) {
 
         <section id="tfList" class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2 animate-card"></section>
 
-        <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card">
+        <section id="shopSection" class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-[17px] font-extrabold text-stone-900"><span class="d-old">🛍️ </span>쇼핑 리스트</h2>
             <span id="shopCount" class="text-xs font-extrabold text-[#C84B31]"></span>
@@ -2833,6 +2839,15 @@ function out_(o) {
       updateShoppingView();
       showToast("삭제되었습니다.");
       flushSheetQueue();
+    }
+
+    // 쇼핑 탭 맨 위 바로가기: 고정된 머리글 높이만큼 띄워서 이동
+    function jumpToShopSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const header = document.getElementById("appHeader");
+      const offset = (header ? header.getBoundingClientRect().height : 0) + 10;
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset), behavior: "smooth" });
     }
 
     // 면세 절차는 6일차 '핵심 유의사항'에 있으므로 그곳을 열어 줌
