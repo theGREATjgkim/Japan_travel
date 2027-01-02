@@ -327,6 +327,9 @@
     .tf-over { color: #b91c1c; font-weight: 700; }
     .tf-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .tf-seg.tf-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* 쇼핑 리스트 가격은 제목 아래에 두고, 길면 줄을 바꿈 */
+    .shop-price { display: inline-block; margin-top: 4px; white-space: normal; max-width: 100%; }
+    [data-design="new"] #mainContainer .shop-price { white-space: normal; flex: initial; }
     .tf-jump button { min-height: 46px; background: #fff; border-color: #cbd5e1; color: #1E3A5F; font-size: 14px; }
     [data-design="new"] .tf-jump button { border-color: var(--line); color: var(--acc); }
     .tf-seg button { min-height: 42px; border-radius: 12px; border: 1px solid #d6d3d1; background: #fafaf9; font-weight: 700; font-size: 13px; color: #44403c; }
@@ -2899,10 +2902,8 @@ function out_(o) {
                 ${checked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ""}
               </div>
               <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[14px] font-bold ${checked ? "line-through text-stone-400" : "text-stone-900"}">${escapeHtml(s.item)}</span>
-                  ${s.price ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-[#1E3A5F]">${escapeHtml(s.price)}</span>` : ""}
-                </div>
+                <div class="text-[14px] font-bold ${checked ? "line-through text-stone-400" : "text-stone-900"}">${escapeHtml(s.item)}</div>
+                ${s.price ? `<span class="shop-price px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-[#1E3A5F]">${escapeHtml(s.price)}</span>` : ""}
                 ${s.rec ? `<p class="mt-1 text-xs ${checked ? "text-stone-400" : "text-stone-700"}">${escapeHtml(s.rec)}</p>` : ""}
                 ${s.where ? `<p class="mt-0.5 text-[11px] ${checked ? "text-stone-400" : "text-stone-500"}">📍 ${escapeHtml(s.where)}</p>` : ""}
                 ${s.tip ? `<p class="mt-0.5 text-[11px] ${checked ? "text-stone-400" : "text-stone-500"}">💡 ${escapeHtml(s.tip)}</p>` : ""}
