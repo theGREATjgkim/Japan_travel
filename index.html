@@ -306,6 +306,31 @@
     [data-design="new"] .nav-item[aria-current] { color: var(--acc); }
     [data-design="new"] .nav-item[aria-current] span { font-weight: 700; }
     [data-design="new"] :is(button, a, input, select):focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+    /* 쇼핑·면세 화면 */
+    .nav5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tf-note { font-size: 12px; line-height: 1.6; color: #57534e; }
+    .tf-rule { padding: 8px 10px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-top: 6px; }
+    .tf-rule:first-child { margin-top: 0; }
+    .tf-rule b:first-child { display: block; color: #1E3A5F; }
+    .tf-person { padding: 12px 14px; border-radius: 16px; border: 1px solid #e7e5e4; background: #fafaf9; }
+    .tf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; line-height: 1.55; }
+    .tf-row > span { color: #57534e; }
+    .tf-row > b { color: #1c1917; text-align: right; }
+    .tf-bar { height: 8px; border-radius: 999px; background: #e7e5e4; overflow: hidden; margin-top: 4px; }
+    .tf-bar > i { display: block; height: 100%; background: #059669; }
+    .tf-bar.warn > i { background: #d97706; }
+    .tf-bar.over > i { background: #dc2626; }
+    .tf-ok { color: #047857; font-weight: 700; }
+    .tf-bad { color: #b45309; font-weight: 700; }
+    .tf-over { color: #b91c1c; font-weight: 700; }
+    .tf-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tf-seg.tf-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tf-seg button { min-height: 42px; border-radius: 12px; border: 1px solid #d6d3d1; background: #fafaf9; font-weight: 700; font-size: 13px; color: #44403c; }
+    .tf-seg button[aria-pressed="true"] { background: #1E3A5F; border-color: #1E3A5F; color: #fff; }
+    [data-design="new"] .tf-seg button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); }
+    [data-design="new"] .tf-person, [data-design="new"] .tf-rule { background: var(--ground); border-color: var(--line); }
+    [data-design="new"] .tf-rule b:first-child { color: var(--acc); }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -357,9 +382,9 @@
     <!-- 선택된 페이지 렌더링 -->
   </main>
 
-  <!-- 하단 고정 4탭 네비게이션: 일정&팁 - 번역 - 지출 - 준비물 (은은한 블루-슬레이트 틴트 적용) -->
+  <!-- 하단 고정 5탭 네비게이션: 일정&팁 - 번역 - 지출 - 쇼핑 - 준비물 (은은한 블루-슬레이트 틴트 적용) -->
   <footer id="bottomFooter" class="fixed bottom-0 inset-x-0 z-30 footer-tinted-glass" style="padding-bottom: var(--safe-bottom);">
-    <nav class="max-w-lg mx-auto px-2 py-1.5 grid grid-cols-4 gap-1" aria-label="하단 메뉴">
+    <nav class="max-w-lg mx-auto px-2 py-1.5 grid grid-cols-4 nav5 gap-1" aria-label="하단 메뉴">
       <button id="nav-schedule" onclick="switchPage('schedule')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition">
         <span class="d-old text-base leading-none">🗓️</span><svg class="d-new" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>
         <span class="text-[11px] font-extrabold mt-1 tracking-tight"><span class="d-old">일정&팁</span><span class="d-new">일정</span></span>
@@ -371,6 +396,10 @@
       <button id="nav-expense" onclick="switchPage('expense')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition">
         <span class="d-old text-base leading-none">💳</span><svg class="d-new" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10.5h17M7 15h4"/></svg>
         <span class="text-[11px] font-extrabold mt-1 tracking-tight">지출</span>
+      </button>
+      <button id="nav-shopping" onclick="switchPage('shopping')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition">
+        <span class="d-old text-base leading-none">🛍️</span><svg class="d-new" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12h-11Z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>
+        <span class="text-[11px] font-extrabold mt-1 tracking-tight">쇼핑</span>
       </button>
       <button id="nav-packing" onclick="switchPage('packing')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition">
         <span class="d-old text-base leading-none">🎒</span><svg class="d-new" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7.5" width="14" height="12.5" rx="2.5"/><path d="M9 7.5V4.5h6v3M9 12v4M15 12v4"/></svg>
@@ -884,7 +913,7 @@ function out_(o) {
       ratePer100: 900,
       days: JSON.parse(JSON.stringify(FALLBACK_DAYS)),
       packing: JSON.parse(JSON.stringify(FALLBACK_PACKING)),
-      activePage: "schedule", // 'schedule' | 'translate' | 'expense' | 'packing'
+      activePage: "schedule", // 'schedule' | 'translate' | 'expense' | 'shopping' | 'packing'
       dayIndex: 0,            // 0~5 (Day 1~6)
       packingCategoryFilter: "전체",
       phraseCategoryFilter: "전체",
@@ -943,7 +972,7 @@ function out_(o) {
         if (!isNaN(savedRate) && savedRate > 0) state.ratePer100 = savedRate;
 
         const savedPage = localStorage.getItem(STORAGE_KEYS.ACTIVE_PAGE);
-        if (savedPage && ["schedule", "translate", "expense", "packing"].includes(savedPage)) {
+        if (savedPage && ["schedule", "translate", "expense", "shopping", "packing"].includes(savedPage)) {
           state.activePage = savedPage;
         }
 
@@ -1528,6 +1557,7 @@ function out_(o) {
         document.getElementById("fallbackBanner").classList.add("hidden");
         updateSyncStatusUI();
         if (changed) renderPage();
+        if (state.activePage === "shopping") syncShoppingData();
         if (isManual) showToast(okCount === 4 ? "✅ Google 시트와 연결되었습니다." : `⚠️ 시트 4개 탭 중 ${okCount}개만 불러왔습니다. 다시 시도해 주세요.`);
       } catch (err) {
         handleSyncFailure(err.message, isManual);
@@ -1602,7 +1632,7 @@ function out_(o) {
     // 8. 페이지 전환 & 렌더링 (일정&팁 / 번역 / 지출 / 준비물) + 설정 팝업
     // =========================================================================
     function switchPage(pageKey) {
-      if (!["schedule", "translate", "expense", "packing"].includes(pageKey)) return;
+      if (!["schedule", "translate", "expense", "shopping", "packing"].includes(pageKey)) return;
       state.activePage = pageKey;
       saveLocalPreferences();
       updateBottomNavUI();
@@ -1655,9 +1685,10 @@ function out_(o) {
         schedule: "bg-[#1E3A5F] text-white shadow-sm",
         translate: "bg-rose-700 text-white shadow-sm",
         expense: "bg-emerald-700 text-white shadow-sm",
+        shopping: "bg-[#1E3A5F] text-white shadow-sm",
         packing: "bg-[#C84B31] text-white shadow-sm"
       };
-      ["schedule", "translate", "expense", "packing"].forEach(k => {
+      ["schedule", "translate", "expense", "shopping", "packing"].forEach(k => {
         const el = document.getElementById(`nav-${k}`);
         if (!el) return;
         el.className = `flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition ${
@@ -1693,6 +1724,8 @@ function out_(o) {
         renderTranslatePage();
       } else if (state.activePage === "expense") {
         renderExpensePage();
+      } else if (state.activePage === "shopping") {
+        renderShoppingPage();
       } else if (state.activePage === "packing") {
         renderPackingPage();
       } else {
@@ -2285,6 +2318,529 @@ function out_(o) {
       `);
     }
 
+    // =========================================================================
+    // [페이지 5] 쇼핑 · 면세 계산기
+    //  - 입력은 지출로도 저장: 분류 "쇼핑", 메모 맨 앞에 [면세|사람|가게|세율%] 표시
+    //  - 시트 "면세 계산" 탭이 같은 표시를 읽어 사람별·가게별로 합산
+    //  - 다른 휴대폰에서 넣은 구매와 시트에서 직접 적은 구매도 읽어 와 함께 계산
+    // =========================================================================
+    const TAXFREE_RULES = {
+      minPretax: 5000,   // 일본: 여권 1개·1가게·1일 세전 5,000엔 이상 (2026.11.1 리펀드 방식, 상한 없음)
+      koreaUsd: 800,     // 한국 입국 1인 면세한도 (미화)
+      defaultUsdKrw: 1450
+    };
+    const TAXFREE_PEOPLE = ["아빠", "엄마", "딸"];
+    const SHOP_TABS = { LIST: "쇼핑 리스트", TAXFREE: "면세 계산", APP_EXPENSES: "앱지출내역" };
+    const SHOP_STORAGE = { CHECKS: "ko_trip_shop_checks_v1", CACHE: "ko_trip_shop_cache_v1", FORM: "ko_trip_taxfree_form_v1" };
+    const TAXFREE_TAG = /^\[(면세|쇼핑)\|([^|\]]*)\|([^|\]]*)\|(\d+)%\]\s*([\s\S]*)$/;
+
+    // 시트 "쇼핑 리스트" 탭을 못 읽을 때 보여 줄 내장 목록 (2027-01-02 시트 기준)
+    const FALLBACK_SHOPPING = [
+      { category: "우산", item: "바람에 강한 접이식 우산 (1순위 추천)", rec: "mabu 江戸(에도) 경량 12살 접이식 우산. 유리섬유 살 12개, 약 316g, 풍속 12m/s 시험에서 안 뒤집힘", where: "로프트·핸즈 같은 생활잡화점 우산 코너 (매장마다 재고 다름)", price: "약 4,950엔", tip: "살이 많아 튼튼하고 접으면 캐리어에 들어감" },
+      { category: "우산", item: "가벼운 자동 접이식 우산 (가성비)", rec: "3COINS 경량 자동 개폐 접이식 우산. 약 192g, 강한 바람에도 안 뒤집힌 것으로 평가", where: "3COINS 매장", price: "약 2,200엔", tip: "버튼 하나로 펴고 접혀 아이도 쓰기 쉬움" },
+      { category: "우산", item: "초경량 튼튼 우산 (등산·여행용)", rec: "몽벨(mont-bell) 롱테일 트레킹 엄브렐라. 약 158g, 풍속 12m/s 시험에서 안 뒤집힘", where: "몽벨 매장", price: "약 7,040엔", tip: "제일 가볍고 튼튼하지만 수동으로 폄" },
+      { category: "우산", item: "자동 개폐 튼튼 우산", rec: "KIZAWA Selfold lupo. 살 8개, 풍속 12m/s에서 안 깨지고 안 뒤집힘", where: "생활잡화점·온라인", price: "약 4,400엔", tip: "튼튼한 대신 약 439g으로 무거운 편" },
+      { category: "우산", item: "예쁜 우산 (선물용)", rec: "Wpc. (더블피씨) 우산. 가볍고 디자인이 많음", where: "로프트·핸즈·백화점", price: "약 2,355엔 (할인 때, 미니)", tip: "비교 시험에서 바람에는 약한 편. 튼튼함이 목적이면 위 제품이 나음" },
+      { category: "우산", item: "고급 장우산 (오래 쓸 선물)", rec: "마에하라 고에이 상점(前原光榮商店). 일본 수제 우산, 가벼운 카본 살 16개 제품이 유명", where: "백화점 우산 코너에서 찾기", price: "고가 (매장 확인)", tip: "장우산은 캐리어에 안 들어가니 들고 탈 수 있는지 항공사에 확인" },
+      { category: "간식·먹거리", item: "교토 야쓰하시(八ッ橋)", rec: "시나몬 향 교토 대표 과자. 구운 것과 말랑한 생야쓰하시가 있음", where: "교토역 기념품 매장·니시키 시장 (2·3일차)", price: "", tip: "생야쓰하시는 유통기한이 짧으니 날짜 확인. 식품은 세율 8%" },
+      { category: "간식·먹거리", item: "우지 말차 과자·말차 가루", rec: "말차 쿠키·초콜릿, 집에서 타 먹을 말차 가루", where: "우지 차 가게 (3일차)", price: "", tip: "말차 가루는 개봉 후 빨리 상하니 작은 것으로" },
+      { category: "간식·먹거리", item: "일본 한정 과자", rec: "킷캣 일본 한정 맛, 자가리코, 곤약젤리 등", where: "돈키호테 난바센니치마에점(4일차)·슈퍼", price: "", tip: "소시지·육포 같은 고기 가공품과 생과일은 한국 반입 시 검역 대상(미신고 시 최고 1,000만원 과태료)" },
+      { category: "드러그스토어", item: "발 피로 시트", rec: "휴족시간(休足時間). 많이 걷는 일정이라 현지에서도 쓸모 있음", where: "드러그스토어·돈키호테", price: "", tip: "면세로 산 물건은 일본에서 뜯지 말고 가져가기 (현지에서 쓸 건 일반 구매)" },
+      { category: "드러그스토어", item: "동전파스·기초화장품", rec: "동전파스(로이히츠보코), 큐렐·하다라보 같은 보습 화장품", where: "드러그스토어·돈키호테", price: "", tip: "약은 가족이 쓸 만큼만. 한 가게에서 모아 사면 세전 5,000엔 넘기기 쉬움" },
+      { category: "문구·캐릭터", item: "일본 필기구", rec: "제트스트림·사라사·프릭션(지워지는 펜), 마스킹테이프", where: "로프트·핸즈 문구 코너", price: "", tip: "딸 선물·친구 선물로 좋음" },
+      { category: "문구·캐릭터", item: "캐릭터 굿즈", rec: "포켓몬센터 오사카·닌텐도 오사카(다이마루 우메다), 산리오 등", where: "우메다 (4일차 공중정원 방문 때)", price: "", tip: "인기 매장은 줄이 길 수 있음. 가서 매장 안내 확인" },
+      { category: "생활용품", item: "손톱깎이", rec: "가이지루시(貝印) 손톱깎이. 잘 드는 것으로 유명", where: "로프트·핸즈·드러그스토어", price: "", tip: "칼·가위류는 기내 반입 말고 위탁 수하물에" },
+      { category: "생활용품", item: "수건", rec: "이마바리 수건. 부드럽고 물을 잘 먹음", where: "백화점·생활잡화점", price: "", tip: "가볍고 안 깨져서 선물로 무난" }
+    ].map(s => ({ ...s, id: shopKey(s.item), sheetChecked: false }));
+
+    function shopKey(item) { return `sh_${textKey(item)}`; }
+
+    const shopState = {
+      list: FALLBACK_SHOPPING,
+      checks: {},
+      filter: "전체",
+      sheetAppRows: [],   // 앱지출내역에 저장된 면세·쇼핑 구매 (모든 휴대폰)
+      manualRows: [],     // 면세 계산 탭 '직접 입력' 표
+      usdKrw: TAXFREE_RULES.defaultUsdKrw,
+      loadedAt: 0,
+      loading: false,
+      form: { person: "아빠", taxFree: true, rate: 10 }
+    };
+
+    function loadShopState() {
+      try {
+        const checks = JSON.parse(localStorage.getItem(SHOP_STORAGE.CHECKS) || "null");
+        if (checks) shopState.checks = checks;
+        const cache = JSON.parse(localStorage.getItem(SHOP_STORAGE.CACHE) || "null");
+        if (cache) {
+          if (Array.isArray(cache.list) && cache.list.length) shopState.list = cache.list;
+          if (Array.isArray(cache.sheetAppRows)) shopState.sheetAppRows = cache.sheetAppRows;
+          if (Array.isArray(cache.manualRows)) shopState.manualRows = cache.manualRows;
+          if (Number(cache.usdKrw) > 0) shopState.usdKrw = Number(cache.usdKrw);
+        }
+        const form = JSON.parse(localStorage.getItem(SHOP_STORAGE.FORM) || "null");
+        if (form) shopState.form = { ...shopState.form, ...form };
+      } catch (_) {}
+    }
+
+    function saveShopCache() {
+      try {
+        localStorage.setItem(SHOP_STORAGE.CACHE, JSON.stringify({
+          list: shopState.list, sheetAppRows: shopState.sheetAppRows, manualRows: shopState.manualRows, usdKrw: shopState.usdKrw
+        }));
+      } catch (_) {}
+    }
+
+    // 범위를 좁혀 읽어야 열마다 섞인 글자·숫자가 빠지지 않음
+    async function fetchTabRange(tabName, range) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(state.sheetId)}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(tabName)}&range=${encodeURIComponent(range)}`;
+      const res = await fetchWithTimeout(url, { cache: "no-store" });
+      if (!res.ok || res.text.trim().startsWith("<!DOCTYPE html")) throw new Error("RANGE_FAIL");
+      return parseGvizResponseText(res.text);
+    }
+    const cellV = (row, i) => row?.c?.[i]?.v ?? null;
+    const cellS = (row, i) => { const v = cellV(row, i); return v === null ? "" : String(v).trim(); };
+    const cellN = (row, i) => { const v = cellV(row, i); const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? 0 : n; };
+
+    async function syncShoppingData() {
+      if (shopState.loading || !state.sheetId) return;
+      shopState.loading = true;
+      try {
+        const [appRes, manualRes, rateRes, listRes] = await Promise.allSettled([
+          fetchTabRange(SHOP_TABS.APP_EXPENSES, "A2:J"),
+          fetchTabRange(SHOP_TABS.TAXFREE, "B24:I53"),
+          fetchTabRange(SHOP_TABS.TAXFREE, "D9"),
+          fetchTabRange(SHOP_TABS.LIST, "B6:H80")
+        ]);
+        if (appRes.status === "fulfilled") {
+          shopState.sheetAppRows = (appRes.value?.rows || []).map(r => ({
+            id: cellS(r, 0), day: cellS(r, 2), item: cellS(r, 4), currency: cellS(r, 6), amount: cellN(r, 7), memo: cellS(r, 9)
+          })).filter(r => r.id && r.currency === "JPY" && TAXFREE_TAG.test(r.memo));
+        }
+        if (manualRes.status === "fulfilled") {
+          shopState.manualRows = (manualRes.value?.rows || []).map(r => ({
+            day: cellS(r, 0), person: cellS(r, 1), store: cellS(r, 2), item: cellS(r, 3),
+            taxFree: cellS(r, 4).toUpperCase() === "O", incl: cellN(r, 6), pretax: cellN(r, 7)
+          })).filter(r => r.person && r.incl > 0);
+        }
+        if (rateRes.status === "fulfilled") {
+          const v = cellN(rateRes.value?.rows?.[0], 0);
+          if (v > 500 && v < 5000) shopState.usdKrw = v;
+        }
+        if (listRes.status === "fulfilled") {
+          let lastCat = "기타";
+          const list = [];
+          (listRes.value?.rows || []).forEach(r => {
+            const checkRaw = cellV(r, 0);
+            const item = cellS(r, 2);
+            if (typeof checkRaw !== "boolean" || !item) return;
+            if (cellS(r, 1)) lastCat = cellS(r, 1);
+            list.push({ id: shopKey(item), category: lastCat, item, rec: cellS(r, 3), where: cellS(r, 4), price: cellS(r, 5), tip: cellS(r, 6), sheetChecked: checkRaw });
+          });
+          if (list.length) shopState.list = list;
+        }
+        shopState.loadedAt = Date.now();
+        saveShopCache();
+      } finally {
+        shopState.loading = false;
+        if (state.activePage === "shopping") updateShoppingView();
+      }
+    }
+
+    function normStore(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+
+    // 앱(이 휴대폰 + 시트에 저장된 다른 휴대폰) + 시트 직접 입력을 한 목록으로
+    function getTaxFreeEntries() {
+      const map = new Map();
+      const fromTag = (base, memo, local) => {
+        const m = String(memo || "").match(TAXFREE_TAG);
+        if (!m) return null;
+        const rate = (Number(m[4]) || 10) / 100;
+        const incl = Number(base.amount) || 0;
+        return {
+          id: base.id, day: base.day, item: base.item, person: m[2].trim(), store: normStore(m[3]), taxFree: m[1] === "면세",
+          rate, incl, pretax: Math.round(incl / (1 + rate)), note: m[5].trim(), source: local ? "local" : "sheet", synced: local ? !!base.synced : true
+        };
+      };
+      shopState.sheetAppRows.forEach(r => {
+        if (state.expenseDeletes.includes(r.id)) return;
+        const e = fromTag(r, r.memo, false);
+        if (e) map.set(e.id, e);
+      });
+      state.expenses.forEach(x => {
+        if (x.currency !== "JPY") return;
+        const e = fromTag(x, x.memo, true);
+        if (e) map.set(e.id, e);
+      });
+      const list = [...map.values()];
+      shopState.manualRows.forEach((r, i) => list.push({
+        id: `manual_${i}`, day: r.day, item: r.item, person: r.person, store: normStore(r.store), taxFree: r.taxFree,
+        rate: r.incl && r.pretax ? r.incl / r.pretax - 1 : 0.1, incl: r.incl, pretax: r.pretax || Math.round(r.incl / 1.1), note: "", source: "manual", synced: true
+      }));
+      return list;
+    }
+
+    function computeTaxFree(entries) {
+      const rateYen = getRatePerYen();
+      const limitYen = Math.round(TAXFREE_RULES.koreaUsd * shopState.usdKrw / rateYen);
+      const groups = new Map();
+      entries.filter(e => e.taxFree).forEach(e => {
+        const key = `${e.person}|${e.day}|${e.store}`;
+        const g = groups.get(key) || { person: e.person, day: e.day, store: e.store || "(가게 이름 없음)", pretax: 0, incl: 0 };
+        g.pretax += e.pretax; g.incl += e.incl;
+        groups.set(key, g);
+      });
+      const stores = [...groups.values()].sort((a, b) => a.day.localeCompare(b.day) || a.person.localeCompare(b.person));
+      const people = TAXFREE_PEOPLE.map(name => {
+        const mine = entries.filter(e => e.person === name);
+        const tf = mine.filter(e => e.taxFree);
+        const incl = tf.reduce((t, e) => t + e.incl, 0);
+        const pretax = tf.reduce((t, e) => t + e.pretax, 0);
+        const carry = mine.reduce((t, e) => t + e.incl, 0);
+        return {
+          name, incl, pretax, refund: incl - pretax, carry, limitYen,
+          remainYen: limitYen - carry, remainKrw: Math.round((limitYen - carry) * rateYen),
+          short: stores.filter(s => s.person === name && s.pretax < TAXFREE_RULES.minPretax).length
+        };
+      });
+      return { people, stores, limitYen, limitKrw: Math.round(TAXFREE_RULES.koreaUsd * shopState.usdKrw) };
+    }
+
+    const yen = n => `¥${Math.round(Number(n) || 0).toLocaleString()}`;
+    const won = n => `₩${Math.round(Number(n) || 0).toLocaleString()}`;
+
+    function renderShoppingPage() {
+      const main = document.getElementById("mainContainer");
+      if (main.dataset.page === "shopping" && document.getElementById("tfForm")) {
+        updateShoppingView();
+        return;
+      }
+      const f = shopState.form;
+      const defaultDay = state.dayIndex + 1;
+      const seg = (name, values, current, fn) => values.map(v => `<button type="button" onclick="${fn}('${v}')" aria-pressed="${String(current) === String(v)}" data-seg="${name}">${v}</button>`).join("");
+      setMainHtml("shopping", `
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[17px] font-extrabold text-stone-900"><span class="d-old">🧾 </span>면세 계산기</h2>
+            <button type="button" onclick="openTaxFreeGuide()" class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">면세 절차 보기</button>
+          </div>
+          <div id="tfRules" class="tf-note"></div>
+          <div id="tfPeople" class="space-y-2"></div>
+          <div id="tfStatus"></div>
+        </section>
+
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card space-y-2.5">
+          <h3 class="text-[15px] font-extrabold text-stone-900">구매 입력</h3>
+          <form id="tfForm" onsubmit="handleTaxFreeSubmit(event)" oninput="updateTaxFreeHint()" onchange="updateTaxFreeHint()" class="space-y-2.5 text-xs">
+            <div>
+              <div class="block font-bold text-stone-600 mb-1">누구 여권으로 샀나요</div>
+              <div class="tf-seg">${seg("person", TAXFREE_PEOPLE, f.person, "setTfPerson")}</div>
+            </div>
+            <div>
+              <div class="block font-bold text-stone-600 mb-1">면세로 샀나요</div>
+              <div class="tf-seg tf-seg2">
+                <button type="button" onclick="setTfTaxFree(true)" aria-pressed="${!!f.taxFree}" data-seg="taxfree">면세로 샀어요</button>
+                <button type="button" onclick="setTfTaxFree(false)" aria-pressed="${!f.taxFree}" data-seg="taxfree">일반 구매</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="tfDay" class="block font-bold text-stone-600 mb-1">일차</label>
+                <select id="tfDay" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-bold text-stone-800">
+                  ${[1, 2, 3, 4, 5, 6].map(d => `<option value="${d}일차" ${d === defaultDay ? "selected" : ""}>Day ${d} (${d}일차)</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label for="tfRate" class="block font-bold text-stone-600 mb-1">세율</label>
+                <select id="tfRate" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-bold text-stone-800">
+                  <option value="10" ${f.rate == 10 ? "selected" : ""}>10% (일반·술)</option>
+                  <option value="8" ${f.rate == 8 ? "selected" : ""}>8% (식품·음료)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="tfStore" class="block font-bold text-stone-600 mb-1">가게</label>
+              <input id="tfStore" type="text" list="tfStoreList" autocomplete="off" placeholder="예: 돈키호테 난바센니치마에점" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-900 focus:outline-none focus:border-emerald-600" />
+              <datalist id="tfStoreList"></datalist>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="tfItem" class="block font-bold text-stone-600 mb-1">품목</label>
+                <input id="tfItem" type="text" placeholder="예: 접이식 우산" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-stone-900 focus:outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <label for="tfAmount" class="block font-bold text-stone-600 mb-1">금액 (세금 포함, 엔)</label>
+                <input id="tfAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="영수증 금액" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-extrabold text-stone-900 focus:outline-none focus:border-emerald-600" />
+              </div>
+            </div>
+            <div>
+              <label for="tfPayment" class="block font-bold text-stone-600 mb-1">결제 수단</label>
+              <select id="tfPayment" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 font-bold text-stone-800">
+                <option value="카드/Suica">카드 · Suica</option>
+                <option value="현금">현금</option>
+              </select>
+            </div>
+            <p id="tfHint" class="tf-note" role="status"></p>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm active:scale-[0.98] transition">구매 저장 (지출에도 기록)</button>
+          </form>
+        </section>
+
+        <section class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2 animate-card">
+          <h3 class="text-sm font-extrabold text-stone-900 px-1">가게·날짜별 면세 확인</h3>
+          <p class="tf-note px-1">여권 1개로 한 가게에서 하루 세전 5,000엔 이상 사야 면세됩니다. 가족끼리 합칠 수 없어요.</p>
+          <div id="tfStores" class="space-y-1.5"></div>
+        </section>
+
+        <section id="tfList" class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2 animate-card"></section>
+
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 animate-card">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[17px] font-extrabold text-stone-900"><span class="d-old">🛍️ </span>쇼핑 리스트</h2>
+            <span id="shopCount" class="text-xs font-extrabold text-[#C84B31]"></span>
+          </div>
+          <p class="tf-note">산 건 눌러서 체크 (이 휴대폰에 저장). 목록은 시트 "쇼핑 리스트" 탭에서 고칠 수 있어요.</p>
+          <div id="shopFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-3"></div>
+        </section>
+        <section id="shopList" class="bg-white rounded-3xl p-4 shadow-xs border border-stone-200/80 space-y-2 animate-card"></section>
+      `);
+      updateShoppingView();
+      if (Date.now() - shopState.loadedAt > 60000) syncShoppingData();
+    }
+
+    function updateShoppingView() {
+      const rulesEl = document.getElementById("tfRules");
+      if (!rulesEl) return;
+      const entries = getTaxFreeEntries();
+      const calc = computeTaxFree(entries);
+
+      rulesEl.innerHTML = `
+        <div class="tf-rule"><b>일본 면세</b> 여권 1개로 한 가게에서 하루 <b>세전 5,000엔 이상</b>. 상한은 없어요 (2026.11.1부터). 가게에서는 세금 포함 값을 내고, 출국 때 공항 확인 후 환급.</div>
+        <div class="tf-rule"><b>한국 면세</b> 1인 <b>800달러</b> (약 ${yen(calc.limitYen)} · ${won(calc.limitKrw)}). 술 2병 2L·400달러, 담배 200개비, 향수 100mL는 별도. 딸은 술·담배 면세 없음.</div>
+      `;
+
+      document.getElementById("tfPeople").innerHTML = calc.people.map(p => {
+        const pct = p.limitYen > 0 ? Math.min(100, Math.round(p.carry / p.limitYen * 100)) : 0;
+        const over = p.carry > p.limitYen;
+        const warn = !over && pct >= 80;
+        return `
+          <div class="tf-person">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[15px] font-extrabold text-stone-900">${p.name}</span>
+              <span class="${over ? "tf-over" : warn ? "tf-bad" : "tf-ok"} text-xs">${over ? "한국 한도 넘음 · 입국 때 자진신고" : warn ? "한국 한도 80% 넘음" : "여유 있음"}</span>
+            </div>
+            <div class="tf-row mt-1"><span>면세 구매 (세금 포함)</span><b>${yen(p.incl)}</b></div>
+            <div class="tf-row"><span>세전 합계 · 예상 환급</span><b>${yen(p.pretax)} · 약 ${yen(p.refund)}</b></div>
+            <div class="tf-row mt-1"><span>한국에 가져갈 쇼핑</span><b>${yen(p.carry)} / ${yen(p.limitYen)}</b></div>
+            <div class="tf-bar ${over ? "over" : warn ? "warn" : ""}"><i style="width:${pct}%"></i></div>
+            <div class="tf-row mt-1"><span>한국 한도 남음</span><b>${p.remainYen >= 0 ? `${yen(p.remainYen)} · 약 ${won(p.remainKrw)}` : `${yen(-p.remainYen)} 넘음`}</b></div>
+            ${p.short ? `<div class="tf-bad text-xs mt-1">세전 5,000엔이 안 된 가게 ${p.short}곳 (아래 확인)</div>` : ""}
+          </div>`;
+      }).join("") + `<p class="tf-note">예상 환급은 수수료를 빼기 전 금액이에요. 환율은 100엔=${Number(state.ratePer100)}원, 1달러=${Math.round(shopState.usdKrw).toLocaleString()}원 기준 참고값입니다.</p>`;
+
+      const waiting = state.expenses.filter(e => !e.synced).length + state.expenseDeletes.length;
+      document.getElementById("tfStatus").innerHTML = !state.expenseWebhookUrl
+        ? `<button type="button" onclick="openSettingsModal()" class="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold text-left">⚠️ 시트에 연결되지 않아 이 휴대폰에만 저장됩니다. 눌러서 설정</button>`
+        : waiting
+          ? `<button type="button" onclick="retryExpenseSync()" class="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold text-left">⏳ 시트 전송 대기 ${waiting}건. 눌러서 다시 보내기</button>`
+          : `<button type="button" onclick="syncShoppingData()" class="w-full p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold text-left">✅ 시트 "면세 계산" 탭과 같은 기록입니다${shopState.loading ? " (불러오는 중…)" : ". 눌러서 가족 기록 새로 불러오기"}</button>`;
+
+      document.getElementById("tfStores").innerHTML = calc.stores.length === 0
+        ? `<p class="text-xs text-stone-500 text-center py-3">면세로 산 기록이 아직 없어요.</p>`
+        : calc.stores.map(s => {
+          const ok = s.pretax >= TAXFREE_RULES.minPretax;
+          const need = TAXFREE_RULES.minPretax - s.pretax;
+          return `
+            <div class="p-3 rounded-2xl ${ok ? "bg-emerald-50/40 border border-emerald-200" : "bg-amber-50/80 border border-amber-200/80"} text-xs">
+              <div class="tf-row"><b class="text-stone-900">${escapeHtml(s.person)} · ${escapeHtml(s.day)} · ${escapeHtml(s.store)}</b><span>세전 ${yen(s.pretax)}</span></div>
+              <div class="${ok ? "tf-ok" : "tf-bad"} mt-0.5">${ok ? "✅ 면세 가능" : `세전 ${yen(need)} 더 사야 면세 (세금 포함 약 ${yen(Math.ceil(need * 1.1))})`}</div>
+            </div>`;
+        }).join("");
+
+      const stores = [...new Set(entries.map(e => e.store).filter(Boolean))];
+      const dl = document.getElementById("tfStoreList");
+      if (dl) dl.innerHTML = stores.map(s => `<option value="${escapeHtml(s)}"></option>`).join("");
+
+      const sorted = [...entries].sort((a, b) => b.day.localeCompare(a.day));
+      document.getElementById("tfList").innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-stone-900">구매 기록 (${entries.length}건)</h3>
+        </div>
+        ${sorted.length === 0 ? `<p class="text-xs text-stone-500 text-center py-4">위에서 구매를 입력하면 여기에 쌓여요.</p>` : sorted.map(e => `
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-bold">${escapeHtml(e.day)}</span>
+                <span class="font-bold text-emerald-800">${escapeHtml(e.person)}</span>
+                <span class="text-[10px] font-bold ${e.taxFree ? "text-[#C84B31]" : "text-stone-500"}">${e.taxFree ? "면세" : "일반"} ${Math.round(e.rate * 100)}%</span>
+              </div>
+              <div class="font-bold text-stone-900 text-sm mt-0.5 truncate">${escapeHtml(e.item || "(품목 없음)")}</div>
+              <div class="text-[11px] text-stone-500 truncate">${escapeHtml(e.store)}${e.source === "manual" ? " · 시트에서 직접 입력" : e.source === "sheet" ? " · 시트에 저장됨" : e.synced ? " · 시트 저장됨" : " · 전송 대기"}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-extrabold text-stone-900 text-sm">${yen(e.incl)}</div>
+              <div class="text-[11px] text-stone-500">세전 ${yen(e.pretax)}</div>
+              ${e.source === "manual" ? "" : `<button type="button" onclick="deleteTaxFreeEntry('${escapeHtml(e.id)}')" class="text-[10px] text-rose-600 font-semibold mt-0.5">삭제</button>`}
+            </div>
+          </div>`).join("")}
+      `;
+
+      renderShopList();
+      updateTaxFreeHint();
+    }
+
+    function renderShopList() {
+      const listEl = document.getElementById("shopList");
+      if (!listEl) return;
+      const cats = ["전체", ...new Set(shopState.list.map(s => s.category))];
+      if (!cats.includes(shopState.filter)) shopState.filter = "전체";
+      const isChecked = s => Object.prototype.hasOwnProperty.call(shopState.checks, s.id) ? !!shopState.checks[s.id] : !!s.sheetChecked;
+      const done = shopState.list.filter(isChecked).length;
+      document.getElementById("shopCount").textContent = `${done}/${shopState.list.length}`;
+      document.getElementById("shopFilters").innerHTML = cats.map((c, i) => `
+        <button type="button" onclick="setShopFilter(${i})" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${
+          shopState.filter === c ? "bg-[#1E3A5F] text-white border-[#1E3A5F]" : "bg-stone-50 text-stone-600 border-stone-200"
+        }">${escapeHtml(c)}</button>`).join("");
+      const shown = shopState.filter === "전체" ? shopState.list : shopState.list.filter(s => s.category === shopState.filter);
+      listEl.innerHTML = shown.map(s => {
+        const checked = isChecked(s);
+        return `
+          <div onclick="toggleShopCheck('${s.id}')" class="p-3.5 rounded-2xl border cursor-pointer check-bounce ${checked ? "bg-emerald-50/40 border-emerald-200" : "bg-stone-50/70 border-stone-200"}">
+            <div class="flex items-start gap-3">
+              <div class="mt-0.5 w-5 h-5 rounded-lg flex items-center justify-center shrink-0 border ${checked ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white border-stone-300"}">
+                ${checked ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ""}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[14px] font-bold ${checked ? "line-through text-stone-400" : "text-stone-900"}">${escapeHtml(s.item)}</span>
+                  ${s.price ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-[#1E3A5F]">${escapeHtml(s.price)}</span>` : ""}
+                </div>
+                ${s.rec ? `<p class="mt-1 text-xs ${checked ? "text-stone-400" : "text-stone-700"}">${escapeHtml(s.rec)}</p>` : ""}
+                ${s.where ? `<p class="mt-0.5 text-[11px] ${checked ? "text-stone-400" : "text-stone-500"}">📍 ${escapeHtml(s.where)}</p>` : ""}
+                ${s.tip ? `<p class="mt-0.5 text-[11px] ${checked ? "text-stone-400" : "text-stone-500"}">💡 ${escapeHtml(s.tip)}</p>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function setShopFilter(i) {
+      const cats = ["전체", ...new Set(shopState.list.map(s => s.category))];
+      shopState.filter = cats[i] || "전체";
+      renderShopList();
+    }
+
+    function toggleShopCheck(id) {
+      const item = shopState.list.find(s => s.id === id);
+      if (!item) return;
+      const cur = Object.prototype.hasOwnProperty.call(shopState.checks, id) ? !!shopState.checks[id] : !!item.sheetChecked;
+      shopState.checks[id] = !cur;
+      try { localStorage.setItem(SHOP_STORAGE.CHECKS, JSON.stringify(shopState.checks)); } catch (_) {}
+      renderShopList();
+    }
+
+    function saveTfForm() {
+      try { localStorage.setItem(SHOP_STORAGE.FORM, JSON.stringify(shopState.form)); } catch (_) {}
+    }
+    function setSegPressed(name, value) {
+      document.querySelectorAll(`[data-seg="${name}"]`).forEach(b => {
+        const v = name === "taxfree" ? (b.textContent.includes("면세") ? "true" : "false") : b.textContent;
+        b.setAttribute("aria-pressed", String(v === String(value)));
+      });
+    }
+    function setTfPerson(name) {
+      shopState.form.person = name;
+      saveTfForm();
+      setSegPressed("person", name);
+      updateTaxFreeHint();
+    }
+    function setTfTaxFree(on) {
+      shopState.form.taxFree = !!on;
+      saveTfForm();
+      setSegPressed("taxfree", !!on);
+      updateTaxFreeHint();
+    }
+
+    function updateTaxFreeHint() {
+      const hint = document.getElementById("tfHint");
+      if (!hint) return;
+      const rate = Number(document.getElementById("tfRate").value) || 10;
+      if (shopState.form.rate !== rate) { shopState.form.rate = rate; saveTfForm(); }
+      const amount = parseFloat(document.getElementById("tfAmount").value);
+      const store = normStore(document.getElementById("tfStore").value);
+      const day = document.getElementById("tfDay").value;
+      const person = shopState.form.person;
+      const pretax = amount > 0 ? Math.round(amount / (1 + rate / 100)) : 0;
+      if (!shopState.form.taxFree) {
+        hint.innerHTML = pretax ? `일반 구매로 기록해요. 한국 면세한도 계산에만 들어갑니다.` : "";
+        return;
+      }
+      const before = getTaxFreeEntries().filter(e => e.taxFree && e.person === person && e.day === day && e.store === store).reduce((t, e) => t + e.pretax, 0);
+      if (!pretax && !before) { hint.innerHTML = ""; return; }
+      const total = before + pretax;
+      const need = TAXFREE_RULES.minPretax - total;
+      hint.innerHTML = `세전 ${yen(pretax)}${store ? ` · ${escapeHtml(person)}의 오늘 이 가게 합계 세전 ${yen(total)}` : ""} → ${
+        need <= 0 ? `<span class="tf-ok">면세 기준 충족</span>` : `<span class="tf-bad">세전 ${yen(need)} 더 필요</span>`}`;
+    }
+
+    async function handleTaxFreeSubmit(event) {
+      event.preventDefault();
+      const val = id => document.getElementById(id).value;
+      const store = normStore(val("tfStore")).replace(/[|\]]/g, " ");
+      const item = val("tfItem").trim();
+      const amount = parseFloat(val("tfAmount"));
+      const rate = Number(val("tfRate")) || 10;
+      const f = shopState.form;
+      if (!store || !item || isNaN(amount) || amount <= 0) {
+        showToast("가게, 품목, 금액을 입력해 주세요.");
+        return;
+      }
+      const entry = {
+        id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        day: val("tfDay"), category: "쇼핑", currency: "JPY", payment: val("tfPayment"),
+        item, amount: Math.round(amount), krwEstimate: Math.round(amount * getRatePerYen()),
+        memo: `[${f.taxFree ? "면세" : "쇼핑"}|${f.person}|${store}|${rate}%]`,
+        createdAt: formatKoreanDateTime(new Date()),
+        synced: false
+      };
+      state.expenses.unshift(entry);
+      saveLocalPreferences();
+      document.getElementById("tfItem").value = "";
+      document.getElementById("tfAmount").value = "";
+      updateShoppingView();
+      if (!state.expenseWebhookUrl) {
+        showToast("앱에만 저장됨 (시트 연결 필요)");
+        return;
+      }
+      await flushSheetQueue();
+      showToast(entry.synced ? "✅ 시트에 저장되었습니다" : "⏳ 앱에 저장됨 · 연결되면 시트로 전송");
+    }
+
+    function deleteTaxFreeEntry(id) {
+      if (state.expenses.some(e => e.id === id)) {
+        deleteExpense(id);
+        updateShoppingView();
+        return;
+      }
+      const row = shopState.sheetAppRows.find(r => r.id === id);
+      if (!row) return;
+      if (!state.expenseWebhookUrl) { showToast("시트에 연결해야 지울 수 있어요."); return; }
+      if (!confirm(`"${row.item}" 구매를 시트에서 삭제할까요?\n다른 휴대폰에서 넣은 기록입니다.`)) return;
+      state.expenseDeletes.push(id);
+      shopState.sheetAppRows = shopState.sheetAppRows.filter(r => r.id !== id);
+      saveLocalPreferences();
+      saveShopCache();
+      updateShoppingView();
+      showToast("삭제되었습니다.");
+      flushSheetQueue();
+    }
+
+    // 면세 절차는 6일차 '핵심 유의사항'에 있으므로 그곳을 열어 줌
+    function openTaxFreeGuide() {
+      state.dayIndex = 5;
+      state.accordion.coreTips = true;
+      switchPage("schedule");
+    }
+
     function renderAccordionCard({ id, icon, title, badge, contentHtml, headerActions = "", contentClass = "px-5 pb-5" }) {
       const isOpen = !!state.accordion[id];
       return `
@@ -2726,6 +3282,7 @@ function out_(o) {
           state.expenseSending = false;
           updateExpenseView();
           if (state.activePage === "packing") renderPackingPage();
+          if (state.activePage === "shopping") updateShoppingView();
         }
       })();
       await state.expenseFlush;
@@ -2974,6 +3531,7 @@ function out_(o) {
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       loadLocalState();
+      loadShopState();
       applyDesign();
       updateSyncStatusUI();
       renderPage();
